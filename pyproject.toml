@@ -1,24 +1,25 @@
 [project]
 name = "mailing-service"
 version = "0.1.0"
-description = ""
+description = "Django mailing service application"
 authors = [
-    {name = "алексей федулов",email = "fab-78@mail.ru"}
+    {name = "Alexey Fedulov", email = "fab-78@mail.ru"}
 ]
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.10"
+
 dependencies = [
-    "django (>=6.0,<7.0)",
-    "python-dotenv (>=1.2.1,<2.0.0)"
+    "django>=5.0,<6.0",
+    "python-dotenv>=1.0,<2.0",
+    "isort (>=7.0.0,<8.0.0)"
 ]
 
+[project.optional-dependencies]
+dev = [
+    "black>=24.0,<25.0",
+    "flake8>=7.0,<8.0"
+]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
-
-[tool.poetry.group.dev.dependencies]
-black = "^25.11.0"
-flake8 = "^7.3.0"
-isort = "^7.0.0"
-

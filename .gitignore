@@ -86,8 +86,7 @@ ipython_config.py
 # pipenv
 # Pipfile.lock
 
-# poetry
-# Раскомментируйте если используете Poetry - ВАЖНО для вашего проекта!
+poetry
 poetry.lock
 
 # pdm
@@ -177,9 +176,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# ============================================
-# ПРОЕКТ-СПЕЦИФИЧНЫЕ ИСКЛЮЧЕНИЯ
-# ============================================
 
 # База данных SQLite
 db.sqlite3
