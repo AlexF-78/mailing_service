@@ -1,0 +1,23 @@
+cat > templates/clients/client_confirm_delete.html << 'EOF'
+{% extends 'base.html' %}
+
+{% block title %}Удаление клиента {{ client.full_name }}{% endblock %}
+
+{% block content %}
+<div class="card border-danger">
+    <div class="card-header bg-danger text-white">
+        <h2>Подтверждение удаления</h2>
+    </div>
+    <div class="card-body">
+        <p>Вы уверены, что хотите удалить клиента <strong>{{ client.full_name }}</strong> ({{ client.email }})?</p>
+        <p class="text-muted">Это действие нельзя будет отменить.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Да, удалить</button>
+            <a href="{% url 'clients:detail' client.pk %}" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+EOF
