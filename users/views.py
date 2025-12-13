@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.shortcuts import redirect, render
 
-from .forms import CustomUserCreationForm
+from .forms import CustomUserCreationForm, ProfileForm
 from .models import Profile
 
 
@@ -44,7 +44,7 @@ def login_view(request):
 
             login(request, user)
             messages.success(request, f"Добро пожаловать, {user.username}!")
-            return redirect("home")
+            return redirect("users:profile")
     else:
         form = AuthenticationForm()
 
@@ -53,7 +53,32 @@ def login_view(request):
 
 @login_required
 def logout_view(request):
-    """Представление для выхода из системы."""
-    logout(request)
-    messages.success(request, "Вы успешно вышли из системы.")
-    return redirect("home")
+    """Быстрый выход из системы."""
+    from django.contrib.auth import logout as auth_logout
+    auth_logout(request)
+    messages.success(request, "Вы успешно вышли из системы!")
+    return redirect('home')
+
+
+def profile_view(request):
+    """Просмотр и редактирование профиля."""
+    try:
+        profile = request.user.profile
+    except Profile.DoesNotExist:
+        # Создаем профиль, если его нет
+        profile = Profile.objects.create(user=request.user, role="user")
+
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Профиль успешно обновлен!')
+            return redirect('users:profile')
+    else:
+        form = ProfileForm(instance=profile)
+
+    context = {
+        'form': form,
+        'profile': profile,
+    }
+    return render(request, 'users/profile.html', context)

@@ -3,6 +3,8 @@ from django.urls import path
 
 from . import views, views_manager
 
+app_name = "users"
+
 urlpatterns = [
     # Регистрация и аутентификация
     path("register/", views.register_view, name="register"),
@@ -53,4 +55,5 @@ urlpatterns = [
         views_manager.toggle_mailing_status,
         name="toggle_mailing_status",
     ),
+    path("profile/", views.profile_view, name="profile"),
 ]

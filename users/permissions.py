@@ -1,27 +1,42 @@
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
+import logging
 
 from .models import Profile
+
+logger = logging.getLogger(__name__)
 
 
 def is_manager(user):
     """Проверяет, является ли пользователь менеджером."""
-    if not user.is_authenticated:
+    if not user or not user.is_authenticated:
+        logger.debug("is_manager: user not authenticated or None")
         return False
 
     try:
-        return user.profile.role == "manager"
+        is_manager_result = user.profile.role == "manager"
+        logger.debug(f"is_manager({user.username}): role='{user.profile.role}', result={is_manager_result}")
+        return is_manager_result
     except Profile.DoesNotExist:
         # Создаем профиль, если его нет
+        logger.info(f"Создаем профиль для пользователя {user.username}")
         Profile.objects.create(user=user, role="user")
+        return False
+    except AttributeError as e:
+        logger.error(f"Ошибка в is_manager для {user.username}: {e}")
         return False
 
 
 def is_owner_or_manager(user, obj):
     """Проверяет, является ли пользователь владельцем объекта или менеджером."""
-    if is_manager(user):
+    is_mgr = is_manager(user)
+    is_owner = hasattr(obj, "owner") and obj.owner == user
+
+    logger.debug(f"is_owner_or_manager({user.username}, {obj}): is_manager={is_mgr}, is_owner={is_owner}")
+
+    if is_mgr:
         return True
-    return hasattr(obj, "owner") and obj.owner == user
+    return is_owner
 
 
 class OwnerOrManagerRequiredMixin(UserPassesTestMixin):
