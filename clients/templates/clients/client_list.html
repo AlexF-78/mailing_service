@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Список клиентов{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Клиенты</h1>
+    <a href="{% url 'clients:create' %}" class="btn btn-success">Добавить клиента</a>
+</div>
+
+{% if clients %}
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Ф.И.О.</th>
+                <th>Email</th>
+                <th>Комментарий</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for client in clients %}
+            <tr>
+                <td>{{ client.full_name }}</td>
+                <td>{{ client.email }}</td>
+                <td>{{ client.comment|truncatechars:50 }}</td>
+                <td>
+                    <a href="{% url 'clients:detail' client.pk %}" class="btn btn-sm btn-info">Просмотр</a>
+                    <a href="{% url 'clients:update' client.pk %}" class="btn btn-sm btn-warning">Редактировать</a>
+                    <a href="{% url 'clients:delete' client.pk %}" class="btn btn-sm btn-danger">Удалить</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="alert alert-info" role="alert">
+        Клиенты пока не добавлены. <a href="{% url 'clients:create' %}">Создайте первого клиента</a>.
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная страница{% endblock %}
+
+{% block content %}
+<div class="jumbotron">
+    <h1 class="display-4">Добро пожаловать в сервис рассылок!</h1>
+    <p class="lead">Управляйте клиентами и рассылками сообщений</p>
+    <hr class="my-4">
+    <p>Начните с добавления клиентов или перейдите в админку для настройки</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'clients:list' %}" role="button">Клиенты</a>
+    <a class="btn btn-secondary btn-lg" href="/admin/" role="button">Админка</a>
+</div>
+{% endblock %}ml>

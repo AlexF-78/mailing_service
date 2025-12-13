@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Рассылка: {{ mailing.name }}</title>
+</head>
+<body>
+    <h1>{{ mailing.name }}</h1>
+
+    <!-- Сообщения об успехе/ошибке -->
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+        <div style="padding: 10px; margin: 10px 0; background-color: {% if message.tags == 'success' %}#d4edda{% else %}#f8d7da{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <p><strong>Статус:</strong> {{ mailing.get_status_display }}</p>
+    <p><strong>Начало:</strong> {{ mailing.start_time }}</p>
+    <p><strong>Окончание:</strong> {{ mailing.end_time }}</p>
+    <p><strong>Шаблон:</strong> {{ mailing.message_template.subject }}</p>
+
+    <!-- Кнопка ручного запуска -->
+    <form action="{% url 'start_mailing' mailing.id %}" method="post" style="margin: 20px 0;">
+        {% csrf_token %}
+        <button type="submit" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer;">
+            📨 Запустить рассылку сейчас
+        </button>
+        <small style="display: block; margin-top: 5px; color: #666;">
+            Отправит письма всем {{ mailing.clients.count }} клиентам
+        </small>
+    </form>
+
+    <h2>Текст письма:</h2>
+    <div>{{ mailing.message_template.body|linebreaks }}</div>
+
+    <h2>Клиенты ({{ mailing.clients.count }}):</h2>
+    <ul>
+        {% for client in mailing.clients.all %}
+        <li>{{ client.full_name }} ({{ client.email }})</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Попытки отправки:</h2>
+    <ul>
+        {% for attempt in mailing.attempts.all %}
+        <li>{{ attempt.attempt_time }} - {{ attempt.get_status_display }}</li>
+        {% empty %}
+        <li>Нет попыток отправки</li>
+        {% endfor %}
+    </ul>
+
+    <a href="/admin/mailings/mailing/{{ mailing.id }}/change/">Редактировать в админке</a>
+</body>
+</html>
+
+{% endblock %}

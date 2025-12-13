@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Сервис управления рассылками</h1>
+
+    <!-- Навигационные кнопки -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Быстрые действия</h5>
+                    <div class="btn-group" role="group">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'clients:create' %}" class="btn btn-primary">
+                                <i class="bi bi-person-plus"></i> Создать клиента
+                            </a>
+                            <a href="{% url 'mailings:create' %}" class="btn btn-success">
+                                <i class="bi bi-envelope-plus"></i> Создать рассылку
+                            </a>
+                            <a href="{% url 'clients:list' %}" class="btn btn-info">
+                                <i class="bi bi-people"></i> Мои клиенты
+                            </a>
+                            <a href="{% url 'mailings:list' %}" class="btn btn-info">
+                                <i class="bi bi-mailbox"></i> Мои рассылки
+                            </a>
+                            {% if user.profile.role == 'manager' %}
+                                <a href="{% url 'users:user_list' %}" class="btn btn-warning">
+                                    <i class="bi bi-shield-check"></i> Управление пользователями
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'users:login' %}" class="btn btn-primary">Войти</a>
+                            <a href="{% url 'users:register' %}" class="btn btn-success">Регистрация</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2>Статистика</h2>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h1 class="display-1">{{ total_mailings }}</h1>
+                    <h5 class="card-title">Всего рассылок</h5>
+                    <p class="card-text">Общее количество всех созданных рассылок</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h1 class="display-1">{{ active_mailings }}</h1>
+                    <h5 class="card-title">Активных рассылок</h5>
+                    <p class="card-text">Рассылки, запущенные в текущий момент времени</p>
+                    <small>(текущее время между start_time и end_time, статус "Запущена")</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h1 class="display-1">{{ unique_clients }}</h1>
+                    <h5 class="card-title">Уникальных клиентов</h5>
+                    <p class="card-text">Общее количество клиентов в системе</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
