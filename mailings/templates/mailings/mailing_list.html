@@ -1,4 +1,4 @@
-{% extends 'users/base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Мои рассылки{% endblock %}
 
@@ -7,6 +7,12 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Мои рассылки</h2>
         <div>
+            <a href="{% url 'mailings:templates' %}" class="btn btn-success me-2">
+                <i class="bi bi-card-text"></i> Шаблоны сообщений
+            </a>
+            <a href="{% url 'mailings:template_create' %}" class="btn btn-info me-2">
+                <i class="bi bi-plus-circle"></i> Добавить шаблон
+            </a>
             <a href="{% url 'mailings:create' %}" class="btn btn-primary">Создать рассылку</a>
             <a href="{% url 'home' %}" class="btn btn-secondary">На главную</a>
         </div>

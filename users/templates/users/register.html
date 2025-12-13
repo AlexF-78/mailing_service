@@ -1,4 +1,4 @@
-{% extends 'users/base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Регистрация{% endblock %}
 
@@ -34,7 +34,7 @@
                     
                     <div class="d-grid gap-2">
                         <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
-                        <a href="{% url 'login' %}" class="btn btn-link">Уже есть аккаунт? Войти</a>
+                        <a href="{% url 'users:login' %}" class="btn btn-link">Уже есть аккаунт? Войти</a>
                     </div>
                 </form>
             </div>

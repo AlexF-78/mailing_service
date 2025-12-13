@@ -1,0 +1,48 @@
+{# mailings/templates/mailings/messagetemplate_confirm_delete.html #}
+{% extends 'base.html' %}
+
+{% block title %}Удаление шаблона сообщения{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Подтверждение удаления</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="text-danger mb-4">Вы уверены, что хотите удалить этот шаблон?</h5>
+                    
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading"><i class="bi bi-info-circle me-1"></i>Информация о шаблоне:</h6>
+                        <p class="mb-1"><strong>Тема:</strong> {{ template.subject }}</p>
+                        <p class="mb-1"><strong>Создан:</strong> {{ template.created_at|date:"d.m.Y H:i" }}</p>
+                        <p class="mb-0"><strong>Используется в рассылках:</strong> {{ template.mailings.count }}</p>
+                    </div>
+                    
+                    {% if template.mailings.count > 0 %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-octagon me-1"></i>
+                        <strong>Внимание!</strong> Этот шаблон используется в {{ template.mailings.count }} рассылках.
+                        После удаления эти рассылки останутся без шаблона сообщения.
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'mailings:templates' %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Отмена
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i>Да, удалить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

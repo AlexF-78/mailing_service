@@ -1,4 +1,4 @@
-{% extends 'users/base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Главная - Сервис рассылок{% endblock %}
 
@@ -27,13 +27,13 @@
                                 <i class="bi bi-mailbox"></i> Мои рассылки
                             </a>
                             {% if user.profile.role == 'manager' %}
-                                <a href="{% url 'user_list' %}" class="btn btn-warning">
+                                <a href="{% url 'users:user_list' %}" class="btn btn-warning">
                                     <i class="bi bi-shield-check"></i> Управление пользователями
                                 </a>
                             {% endif %}
                         {% else %}
-                            <a href="{% url 'login' %}" class="btn btn-primary">Войти</a>
-                            <a href="{% url 'register' %}" class="btn btn-success">Регистрация</a>
+                            <a href="{% url 'users:login' %}" class="btn btn-primary">Войти</a>
+                            <a href="{% url 'users:register' %}" class="btn btn-success">Регистрация</a>
                         {% endif %}
                     </div>
                 </div>

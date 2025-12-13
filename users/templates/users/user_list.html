@@ -1,4 +1,4 @@
-<{% extends 'users/base.html' %}
+<{% extends 'base.html' %}
 
 {% block title %}Управление пользователями{% endblock %}
 
@@ -46,7 +46,7 @@
                         <td>{{ user.date_joined|date:"d.m.Y H:i" }}</td>
                         <td>
                             {% if user != request.user %}
-                                <form method="post" action="{% url 'toggle_user_block' user.id %}" style="display: inline;">
+                                <form method="post" action="{% url 'users:toggle_user_block' user.id %}" style="display: inline;">
                                     {% csrf_token %}
                                     {% if user.profile.is_blocked %}
                                         <button type="submit" class="btn btn-success btn-sm">Разблокировать</button>
