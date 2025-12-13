@@ -31,9 +31,9 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.cache.UpdateCacheMiddleware",
+    # "django.middleware.cache.UpdateCacheMiddleware",
     "django.middleware.common.CommonMiddleware",
-    "django.middleware.cache.FetchFromCacheMiddleware",
+    # "django.middleware.cache.FetchFromCacheMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -137,9 +137,16 @@ CACHES = {
     }
 }
 
-# Время кеширования в секундах
-CACHE_MIDDLEWARE_SECONDS = 300  # 5 минут
-CACHE_MIDDLEWARE_KEY_PREFIX = "mailing_service"
+# # Время кеширования в секундах
+# CACHE_MIDDLEWARE_SECONDS = 300  # 5 минут
+# CACHE_MIDDLEWARE_KEY_PREFIX = "mailing_service"
 
 # Настройки для статических файлов (клиентское кеширование)
 STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+
+SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+SESSION_CACHE_ALIAS = 'default'
+SESSION_COOKIE_NAME = "sessionid"
+SESSION_COOKIE_AGE = 1209600  # 2 недели
+SESSION_SAVE_EVERY_REQUEST = False
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
