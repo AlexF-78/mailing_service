@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
-from django.views.decorators.cache import cache_page
+from django.views.decorators.cache import cache_page, never_cache
 from django.views.generic import (CreateView, DeleteView, DetailView, ListView,
                                   TemplateView, UpdateView)
 
@@ -12,7 +12,7 @@ from clients.models import Client
 from users.permissions import OwnerOrManagerRequiredMixin, is_manager
 
 from .forms import MailingForm, MessageTemplateForm
-from .models import Mailing, MessageTemplate
+from .models import Mailing, MessageTemplate, MailingAttempt
 from .services import send_mailing_manual
 
 
@@ -44,7 +44,7 @@ class HomeView(TemplateView):
         active_mailings = mailings_queryset.filter(
             start_time__lte=now,
             end_time__gte=now,
-            status="started",  # Статус 'Запущена'
+            status="Запущена",  # Статус 'Запущена'
         ).count()
 
         # 3. Количество уникальных получателей
@@ -68,6 +68,10 @@ class MailingListView(LoginRequiredMixin, ListView):
     template_name = "mailings/mailing_list.html"
     context_object_name = "mailings"
     paginate_by = 20
+
+    @method_decorator(never_cache)
+    def dispatch(self, *args, **kwargs):
+        return super().dispatch(*args, **kwargs)
 
     def get_queryset(self):
         """Фильтруем рассылки: пользователи видят только свои, менеджеры видят все."""
@@ -144,6 +148,17 @@ class MessageTemplateListView(LoginRequiredMixin, ListView):
     context_object_name = "templates"
     paginate_by = 20
 
+    @method_decorator(never_cache)
+    def dispatch(self, *args, **kwargs):
+        return super().dispatch(*args, **kwargs)
+
+    def get_queryset(self):
+        """Фильтруем шаблоны: пользователи видят только свои, менеджеры видят все."""
+        queryset = super().get_queryset()
+        if not is_manager(self.request.user):
+            queryset = queryset.filter(owner=self.request.user)
+        return queryset
+
 
 class MessageTemplateCreateView(LoginRequiredMixin, CreateView):
     """Создание шаблона сообщения."""
@@ -153,8 +168,21 @@ class MessageTemplateCreateView(LoginRequiredMixin, CreateView):
     template_name = "mailings/messagetemplate_form.html"
     success_url = reverse_lazy("mailings:templates")
 
+    def get_form_kwargs(self):
+        """Передаем пользователя в форму."""
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
 
-class MessageTemplateUpdateView(LoginRequiredMixin, UpdateView):
+    def form_valid(self, form):
+        """При создании шаблона автоматически устанавливаем владельца."""
+        form.instance.owner = self.request.user
+        response = super().form_valid(form)
+        messages.success(self.request, f'Шаблон "{self.object.subject}" успешно создан!')
+        return response
+
+
+class MessageTemplateUpdateView(LoginRequiredMixin, OwnerOrManagerRequiredMixin, UpdateView):
     """Редактирование шаблона сообщения."""
 
     model = MessageTemplate
@@ -162,14 +190,30 @@ class MessageTemplateUpdateView(LoginRequiredMixin, UpdateView):
     template_name = "mailings/messagetemplate_form.html"
     success_url = reverse_lazy("mailings:templates")
 
+    def get_form_kwargs(self):
+        """Передаем пользователя в форму."""
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
 
-class MessageTemplateDeleteView(LoginRequiredMixin, DeleteView):
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, f'Шаблон "{self.object.subject}" успешно обновлен!')
+        return response
+
+
+class MessageTemplateDeleteView(LoginRequiredMixin, OwnerOrManagerRequiredMixin, DeleteView):
     """Удаление шаблона сообщения."""
 
     model = MessageTemplate
     template_name = "mailings/messagetemplate_confirm_delete.html"
     success_url = reverse_lazy("mailings:templates")
     context_object_name = "template"
+
+    def delete(self, request, *args, **kwargs):
+        response = super().delete(request, *args, **kwargs)
+        messages.success(self.request, 'Шаблон успешно удален!')
+        return response
 
 
 def start_mailing_manual(request, mailing_id):
@@ -181,7 +225,7 @@ def start_mailing_manual(request, mailing_id):
     # Проверяем права доступа
     if not is_manager(request.user) and mailing.owner != request.user:
         messages.error(request, "У вас нет прав для запуска этой рассылки.")
-        return redirect("mailing_detail", pk=mailing_id)
+        return redirect("mailings:detail", pk=mailing_id)
 
     # Отправляем рассылку
     result = send_mailing_manual(mailing_id)
@@ -192,4 +236,22 @@ def start_mailing_manual(request, mailing_id):
         messages.error(request, f"Ошибка: {result['error']}")
 
     # Возвращаем на страницу рассылки
-    return redirect("mailing_detail", pk=mailing_id)
+    return redirect("mailings:detail", pk=mailing_id)
+
+
+class MailingAttemptListView(LoginRequiredMixin, ListView):
+    """Список попыток рассылок."""
+    model = MailingAttempt
+    template_name = "mailings/mailingattempt_list.html"
+    context_object_name = "attempts"
+    paginate_by = 20
+
+    def get_queryset(self):
+        """Фильтруем попытки: пользователи видят только свои, менеджеры видят все."""
+        queryset = super().get_queryset()
+
+        if not is_manager(self.request.user):
+            # Пользователи видят попытки только своих рассылок
+            queryset = queryset.filter(mailing__owner=self.request.user)
+
+        return queryset.order_by('-attempt_time')

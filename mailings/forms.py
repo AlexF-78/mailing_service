@@ -1,8 +1,9 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
-
-from .models import Client, Mailing, MessageTemplate
+from clients.models import Client
+from .models import Mailing, MessageTemplate
+from users.permissions import is_manager
 
 
 class MessageTemplateForm(forms.ModelForm):
@@ -12,43 +13,69 @@ class MessageTemplateForm(forms.ModelForm):
         model = MessageTemplate
         fields = ["subject", "body"]
         widgets = {
-            "subject": forms.TextInput(attrs={"class": "form-control"}),
-            "body": forms.Textarea(attrs={"class": "form-control", "rows": 5}),
+            "subject": forms.TextInput(attrs={"class": "form-control", "placeholder": "Введите тему письма"}),
+            "body": forms.Textarea(attrs={"class": "form-control", "rows": 5, "placeholder": "Введите текст письма"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
 
 
 class MailingForm(forms.ModelForm):
     """Форма для рассылки."""
 
     def __init__(self, *args, **kwargs):
-        user = kwargs.pop("user", None)
+        self.user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
 
         # Фильтруем клиентов по владельцу
-        if user and not user.profile.is_manager:
-            self.fields["clients"].queryset = Client.objects.filter(owner=user)
+        if self.user and not is_manager(self.user):
+            self.fields["clients"].queryset = Client.objects.filter(owner=self.user)
         else:
             self.fields["clients"].queryset = Client.objects.all()
 
         # Фильтруем шаблоны сообщений
-        self.fields["message_template"].queryset = MessageTemplate.objects.all()
+        if self.user and not is_manager(self.user):
+            self.fields["message_template"].queryset = MessageTemplate.objects.filter(
+                owner=self.user
+            )
+        else:
+            self.fields["message_template"].queryset = MessageTemplate.objects.all()
 
         # Делаем поле необязательным
         self.fields["message_template"].required = False
+
+        self.fields["start_time"].widget = forms.DateTimeInput(
+            attrs={
+                "class": "form-control",
+                "type": "datetime-local",
+                "placeholder": "Выберите дату и время начала"
+            }
+        )
+        self.fields["end_time"].widget = forms.DateTimeInput(
+            attrs={
+                "class": "form-control",
+                "type": "datetime-local",
+                "placeholder": "Выберите дату и время окончания"
+            }
+        )
 
     class Meta:
         model = Mailing
         fields = ["name", "clients", "message_template", "start_time", "end_time"]
         widgets = {
-            "name": forms.TextInput(attrs={"class": "form-control"}),
-            "clients": forms.SelectMultiple(attrs={"class": "form-control"}),
-            "message_template": forms.Select(attrs={"class": "form-control"}),
-            "start_time": forms.DateTimeInput(
-                attrs={"class": "form-control", "type": "datetime-local"}
-            ),
-            "end_time": forms.DateTimeInput(
-                attrs={"class": "form-control", "type": "datetime-local"}
-            ),
+            "name": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Введите название рассылки"
+            }),
+            "clients": forms.SelectMultiple(attrs={
+                "class": "form-control",
+                "size": "5"
+            }),
+            "message_template": forms.Select(attrs={
+                "class": "form-control"
+            }),
         }
 
     def clean(self):

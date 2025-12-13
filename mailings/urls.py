@@ -32,4 +32,5 @@ urlpatterns = [
         views.MessageTemplateDeleteView.as_view(),
         name="template_delete",
     ),
+    path("attempts/", views.MailingAttemptListView.as_view(), name="attempts"),
 ]

@@ -20,6 +20,15 @@ class MessageTemplate(models.Model):
 
     updated_at = models.DateTimeField(verbose_name="Дата обновления", auto_now=True)
 
+    owner = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="message_templates",
+        verbose_name="Владелец",
+        null=True,
+        blank=True
+    )
+
     class Meta:
         verbose_name = "Шаблон сообщения"
         verbose_name_plural = "Шаблоны сообщений"
@@ -34,9 +43,9 @@ class Mailing(models.Model):
 
     # Статусы рассылки
     STATUS_CHOICES = [
-        ("created", "Создана"),
-        ("started", "Запущена"),
-        ("completed", "Завершена"),
+        ("Создана", "Создана"),
+        ("Запущена", "Запущена"),
+        ("Завершена", "Завершена"),
     ]
 
     name = models.CharField(
@@ -75,7 +84,7 @@ class Mailing(models.Model):
         verbose_name="Статус",
         max_length=20,
         choices=STATUS_CHOICES,
-        default="created",
+        default="Создана",
         help_text="Текущий статус рассылки",
     )
 
@@ -106,11 +115,11 @@ class Mailing(models.Model):
         now = timezone.now()
 
         if now < self.start_time:
-            new_status = "created"  # Создана
+            new_status = "Создана"
         elif self.start_time <= now <= self.end_time:
-            new_status = "started"  # Запущена
+            new_status = "Запущена"
         else:  # now > self.end_time
-            new_status = "completed"  # Завершена
+            new_status = "Завершена"
 
         if self.status != new_status:
             self.status = new_status
@@ -121,8 +130,8 @@ class MailingAttempt(models.Model):
     """Модель попытки рассылки"""
 
     STATUS_CHOICES = [
-        ("success", "Успешно"),
-        ("failed", "Не успешно"),
+        ("Успешно", "Успешно"),
+        ("Не успешно", "Не успешно"),
     ]
 
     mailing = models.ForeignKey(
